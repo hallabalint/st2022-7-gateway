@@ -1,0 +1,21 @@
+services:
+  st2022-7-api:
+    build: .
+    container_name: st2022-7-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - RED_INTERFACE_IP=192.168.10.50
+      - BLUE_INTERFACE_IP=192.168.20.50
+      - MULTICAST_TTL=16
+    depends_on:
+      socat-image:
+        condition: service_completed_successfully
+
+  socat-image:
+    image: alpine/socat:latest
+    command: ["-V"]
+    restart: "no"
