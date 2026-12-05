@@ -1,13 +1,18 @@
-from .config import RED_IF_IP, BLUE_IF_IP
+from .config import AppConfig
 
 
-def render_web_gui() -> str:
-    return f"""<!DOCTYPE html>
+class WebGUIRenderer:
+    def __init__(self, cfg: AppConfig):
+        self.cfg = cfg
+
+    def render(self) -> str:
+        backend_label = self.cfg.runtime_backend.upper()
+        return f"""<!DOCTYPE html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ST 2022-7 Redundancy Gateway</title>
+  <title>ST 2022-7 Redundancy Gateway ({backend_label})</title>
   <style>
     :root {{
       --bg: #0f172a;
@@ -27,6 +32,7 @@ def render_web_gui() -> str:
     h1 {{ margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }}
     .badge-red {{ background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--red); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }}
     .badge-blue {{ background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid var(--blue); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }}
+    .badge-rt {{ background: rgba(99,102,241,0.2); color: #c7d2fe; border: 1px solid var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }}
     .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }}
     @media (max-width: 900px) {{ .grid {{ grid-template-columns: 1fr; }} }}
     .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }}
@@ -53,9 +59,9 @@ def render_web_gui() -> str:
 <body>
   <div class="container">
     <header>
-      <h1>ST 2022-7 Redundancy Gateway <span class="badge-red">RED Ingest</span> <span class="badge-blue">BLUE Cloner</span></h1>
+      <h1>ST 2022-7 Gateway <span class="badge-red">RED Ingest</span> <span class="badge-blue">BLUE Cloner</span> <span class="badge-rt">{backend_label}</span></h1>
       <div style="font-size: 0.85rem; color: var(--muted);">
-        NICs: <strong>{RED_IF_IP}</strong> (Red) &rarr; <strong>{BLUE_IF_IP}</strong> (Blue)
+        NICs: <strong>{self.cfg.red_if_ip}</strong> (Red) &rarr; <strong>{self.cfg.blue_if_ip}</strong> (Blue)
       </div>
     </header>
 
@@ -88,7 +94,7 @@ def render_web_gui() -> str:
         </div>
 
         <div class="actions">
-          <button onclick="createStream()">Konténer indítása & 2022-7 SDP generálása</button>
+          <button onclick="createStream()">Példány indítása & 2022-7 SDP generálása</button>
         </div>
         <div id="alertBox" class="alert"></div>
       </div>
@@ -107,13 +113,13 @@ def render_web_gui() -> str:
 
     <div class="card" style="margin-top: 20px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0;">Aktív Blue klónozó konténerek</h2>
+        <h2 style="margin:0;">Aktív Blue klónozó példányok ({backend_label})</h2>
         <button class="secondary" style="padding:6px 12px; font-size:0.8rem;" onclick="loadStreams()">🔄 Frissítés</button>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Konténer neve</th>
+            <th>Konténer / Pod neve</th>
             <th>Állapot</th>
             <th>Red Multicast (Forrás)</th>
             <th>Blue Multicast (Klón)</th>
@@ -183,7 +189,7 @@ def render_web_gui() -> str:
 
         document.getElementById("receiverSdp").value = data.receiver_sdp;
         lastStreamName = data.stream_id;
-        showAlert(`Sikeres! Konténer elindítva (${{data.container_name}}). Blue cím: ${{data.blue.multicast_ip}}:${{data.blue.port}}`, "success");
+        showAlert(`Sikeres! Példány elindítva (${{data.container_name}}). Blue cím: ${{data.blue.multicast_ip}}:${{data.blue.port}}`, "success");
         loadStreams();
       }} catch (err) {{
         showAlert("Hálózati hiba: " + err.message, "error");
@@ -215,7 +221,7 @@ def render_web_gui() -> str:
         const res = await fetch("/streams");
         const streams = await res.json();
         if (streams.length === 0) {{
-          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Nincs aktív klónozó konténer.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Nincs aktív klónozó példány.</td></tr>';
           return;
         }}
         tbody.innerHTML = streams.map(s => `
@@ -235,7 +241,7 @@ def render_web_gui() -> str:
     }}
 
     async function deleteStream(streamId) {{
-      if (!confirm(`Biztosan leállítod és törlöd a(z) ${{streamId}} klónozó konténert?`)) return;
+      if (!confirm(`Biztosan leállítod és törlöd a(z) ${{streamId}} klónozó példányt?`)) return;
       await fetch(`/streams/${{streamId}}`, {{ method: "DELETE" }});
       loadStreams();
     }}

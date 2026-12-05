@@ -13,5 +13,5 @@ class StreamRequest(BaseModel):
         description="Opcionális egyedi Blue UDP port. Ha üres, megegyezik a Red porttal.",
     )
     stream_name: Optional[str] = Field(
-        None, description="Opcionális egyedi azonosító a konténer nevéhez"
+        None, description="Opcionális egyedi azonosító a konténer/Pod nevéhez"
     )
