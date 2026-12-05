@@ -8,8 +8,8 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      - RED_INTERFACE_IP=192.168.10.50
-      - BLUE_INTERFACE_IP=192.168.20.50
+      - RED_INTERFACE_IP=10.31.0.1
+      - BLUE_INTERFACE_IP=10.32.0.1
       - MULTICAST_TTL=16
     depends_on:
       socat-image:
