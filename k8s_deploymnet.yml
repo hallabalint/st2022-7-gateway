@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: st2022-7-orchestrator-sa
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: st2022-7-pod-manager
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: st2022-7-orchestrator-binding
+subjects:
+  - kind: ServiceAccount
+    name: st2022-7-orchestrator-sa
+roleRef:
+  kind: Role
+  name: st2022-7-pod-manager
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: st2022-7-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: st2022-7-api
+  template:
+    metadata:
+      labels:
+        app: st2022-7-api
+    spec:
+      serviceAccountName: st2022-7-orchestrator-sa
+      containers:
+        - name: api
+          image: st2022-7-api:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: RUNTIME_BACKEND
+              value: "kubernetes"
+            - name: K8S_NAMESPACE
+              value: "default"
+            - name: RED_INTERFACE_IP
+              value: "192.168.10.50"
+            - name: BLUE_INTERFACE_IP
+              value: "192.168.20.50"
