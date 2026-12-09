@@ -8,10 +8,6 @@ The service provides a web interface and a FastAPI REST API. Its runtime layer i
 
 The thesis investigates a practical ST 2022-7 redundancy gateway, including stream setup, SDP generation, and management of the Red and Blue paths.
 
-## Current branch note
-
-`src/main.py` imports `src.k8s_runtime`, but the runtime file in this branch is named `src/k8s_runtime` without a `.py` extension. Python's standard module importer will not load it under that import name. Rename the file to `src/k8s_runtime.py` before starting the application.
-
 ## Requirements
 
 - Docker Engine and Docker Compose v2 for the Docker backend
