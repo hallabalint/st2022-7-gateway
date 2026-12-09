@@ -92,8 +92,8 @@ curl -X POST http://localhost:8000/streams \
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `RUNTIME_BACKEND` | Runtime used to manage cloners (`docker` or `kubernetes`) | `docker` |
-| `RED_INTERFACE_IP` | Interface address used to receive/join the Red multicast stream | `192.168.10.50` |
-| `BLUE_INTERFACE_IP` | Interface address used to send the Blue multicast stream | `192.168.20.50` |
+| `RED_INTERFACE_IP` | Interface address used to receive/join the Red multicast stream | `10.31.0.1` |
+| `BLUE_INTERFACE_IP` | Interface address used to send the Blue multicast stream | `10.32.0.1` |
 | `MULTICAST_TTL` | TTL for outgoing Blue multicast packets | `16` |
 | `K8S_NAMESPACE` | Namespace for Kubernetes cloner Pods | `default` |
 
